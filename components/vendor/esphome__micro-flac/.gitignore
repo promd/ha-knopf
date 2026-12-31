@@ -1,0 +1,135 @@
+# Claude Code
+.claude/
+
+# Build artifacts
+build/
+build-*/
+*.o
+*.a
+*.so
+*.la
+*.lo
+.libs/
+.deps/
+
+# Local marker recording which internal conventions version is used for this project.
+.conventions-version
+
+# PlatformIO
+.pio/
+
+# ESP-IDF specific
+sdkconfig.*
+!sdkconfig.defaults*
+sdkconfig.old
+*.bin
+*.elf
+*.map
+
+# CMake
+CMakeCache.txt
+CMakeFiles/
+cmake-build-*/
+compile_commands.json
+
+# IDE specific
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.cproject
+.project
+.settings/
+
+# OS specific
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.Python
+venv/
+env/
+
+# Logs
+*.log
+log/
+
+# Test outputs
+*.wav
+*.pcm
+*.flac
+# The benchmark clips, embedded in the ESP32 apps
+!examples/decode_benchmark/main/clip_*.flac
+test_output/
+test_results/
+
+# Debug symbols
+*.dSYM/
+*.pdb
+
+# Documentation
+doc/html/
+doc/latex/
+
+# Local development folders, anywhere in the tree: tools, notes and results that
+# are not part of the repository
+compare/
+local/
+scratch/
+
+# Temporary files
+*.tmp
+*.temp
+*.bak
+.cache/
+
+# Component registry
+dependencies.lock
+managed_components/
+
+# Example build files
+examples/*/build/
+examples/*/sdkconfig
+examples/*/sdkconfig.*
+
+# Host example build files
+host_examples/*/build/
+
+# Benchmark/test data
+/test/
+*.tar.gz
+*.tar
+*.zip
+test_data/
+benchmark_results/
+
+# Core dumps
+core
+core.*
+vgcore.*
+
+# Coverage
+*.gcda
+*.gcno
+*.gcov
+coverage/
+htmlcov/
+
+# Fuzzing
+corpus/
+tests/fuzz/seeds_flac/
+tests/fuzz/corpus_flac/
+tests/fuzz/cov-html/
+tests/fuzz/cov.profraw
+tests/fuzz/cov.profdata
+tests/fuzz/crash-*
+tests/fuzz/leak-*
+tests/fuzz/timeout-*
+tests/fuzz/oom-*
+crash-*

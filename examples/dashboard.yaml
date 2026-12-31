@@ -1,0 +1,43 @@
+# Beispiel für den Knopf: Ansicht = App, Karte = Gerät.
+# Die Entitäten sind erfunden. Ersetze sie durch deine eigenen.
+views:
+  - title: Rollos
+    icon: mdi:window-shutter
+    cards:
+      - {type: tile, entity: cover.wohnzimmer_rollo, name: Wohnzimmer}
+      - {type: tile, entity: cover.kueche_rollo, name: Küche}
+      - {type: tile, entity: cover.schlafzimmer_rollo, name: Schlafzimmer}
+      - {type: tile, entity: cover.dachfenster, name: Dachfenster}
+      - {type: tile, entity: script.sonnenschutz, name: Sonnenschutz}
+  - title: Licht
+    icon: mdi:lightbulb
+    cards:
+      - {type: tile, entity: light.wohnzimmer_decke, name: Deckenlicht}
+      - {type: tile, entity: light.kueche, name: Küche}
+      - {type: tile, entity: light.wled_regal, name: WLED Regal}
+      - {type: tile, entity: light.sternenhimmel, name: Sternenhimmel}
+      - {type: tile, entity: switch.flur_licht, name: Flur}
+  - title: Markisen
+    icon: mdi:awning-outline
+    cards:
+      - {type: tile, entity: cover.terrasse_markise_links, name: Links}
+      - {type: tile, entity: cover.terrasse_markise_rechts, name: Rechts}
+  - title: Klima
+    icon: mdi:thermometer
+    cards:
+      - {type: tile, entity: climate.heizung, name: Heizung}
+  - title: Energie
+    icon: mdi:solar-power
+    cards:
+      - {type: tile, entity: sensor.solar_heute, name: Solar}
+      - {type: tile, entity: sensor.leistung_haus, name: Verbrauch}
+  - title: Hof
+    icon: mdi:garage
+    cards:
+      - {type: tile, entity: cover.garage, name: Garage}
+      # Das Ausrufezeichen verlangt eine Bestätigung durch zweites Tippen
+      - {type: tile, entity: switch.teichpumpe, name: "Teichpumpe!"}
+  - title: Musik
+    icon: mdi:speaker
+    cards:
+      - {type: media-control, entity: media_player.wohnzimmer, name: Wohnzimmer}

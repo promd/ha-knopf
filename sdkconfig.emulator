@@ -1,0 +1,2 @@
+# QEMU liest im QIO-Modus um zwei Byte versetzt: Einstellungen und Update-Stand wären dort jedes Mal weg
+CONFIG_ESPTOOLPY_FLASHMODE_DIO=y

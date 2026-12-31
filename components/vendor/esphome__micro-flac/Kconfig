@@ -1,0 +1,144 @@
+menu "microFLAC"
+
+    choice MICRO_FLAC_MEMORY_PREFERENCE
+        prompt "Memory allocation preference"
+        default MICRO_FLAC_PREFER_PSRAM if SPIRAM
+        default MICRO_FLAC_INTERNAL_ONLY
+        help
+            Choose memory allocation preference for FLAC decoder buffers.
+
+            The decoder holds one frame of packed samples: max_block_size
+            from STREAMINFO x channels x bytes per sample (16 KB for 16-bit
+            stereo in blocks of 4096). This setting controls where that
+            buffer is allocated. A working buffer of 2 KB (4 KB for 32-bit
+            joint stereo) prefers internal RAM and falls back to PSRAM,
+            unless this is "PSRAM only" or "Internal RAM only".
+
+        config MICRO_FLAC_PREFER_PSRAM
+            bool "Prefer PSRAM, fall back to internal RAM"
+            depends on SPIRAM
+            help
+                Try to allocate from PSRAM first. If unavailable, fall back
+                to internal RAM. Recommended for most use cases.
+
+        config MICRO_FLAC_PREFER_INTERNAL
+            bool "Prefer internal RAM, fall back to PSRAM"
+            depends on SPIRAM
+            help
+                Try to allocate from internal RAM first. Better performance
+                but uses precious internal RAM.
+
+        config MICRO_FLAC_PSRAM_ONLY
+            bool "PSRAM only (fail if unavailable)"
+            depends on SPIRAM
+            help
+                Only allocate from PSRAM. Allocation will fail if PSRAM is
+                not available. Use when internal RAM must be reserved for
+                other components.
+
+        config MICRO_FLAC_INTERNAL_ONLY
+            bool "Internal RAM only"
+            help
+                Only allocate from internal RAM. Ignores PSRAM even if
+                available. Best performance but highest internal RAM usage.
+
+    endchoice
+
+    config MICRO_FLAC_ENABLE_XTENSA_ASM
+        bool "Enable Xtensa assembly optimizations"
+        default y if IDF_TARGET_ESP32 || IDF_TARGET_ESP32S3
+        default n
+        help
+            Enable Xtensa assembly optimizations for LPC prediction
+            restoration.
+
+            Uses MAC16 and hardware loop instructions on ESP32 and
+            ESP32-S3 for significantly faster decoding. Only available
+            on Xtensa-based targets.
+
+    config MICRO_FLAC_ENABLE_XTENSA_PIE_ASM
+        bool "Enable ESP32-S3 PIE assembly optimizations"
+        depends on IDF_TARGET_ESP32S3
+        default y
+        help
+            Enable assembly optimizations for the ESP32-S3's PIE vector
+            extension in the encoder. The encoder's output is the same
+            either way.
+
+            A task that encodes uses the PIE coprocessor, so FreeRTOS
+            pins it to its core, and encode() and finish() must not be
+            called from an ISR. See the README's memory usage table
+            for the stack an encode needs.
+
+    config MICRO_FLAC_ENABLE_RISCV_PIE_ASM
+        bool "Enable ESP32-P4 PIE assembly optimizations"
+        depends on IDF_TARGET_ESP32P4
+        default y
+        help
+            Enable assembly optimizations for the ESP32-P4's PIE vector
+            extension in the encoder. The encoder's output is the same
+            either way.
+
+            A task that encodes uses the PIE coprocessor, so FreeRTOS
+            pins it to its core and keeps its PIE registers on its
+            stack, and encode() and finish() must not be called from
+            an ISR. See the README's memory usage table for the stack
+            an encode needs.
+
+    config MICRO_FLAC_ENABLE_OGG
+        bool "Enable Ogg FLAC container support"
+        default y
+        help
+            Enable support for Ogg FLAC container format (.oga/.ogg files).
+
+            When disabled, only native FLAC files are supported, saving
+            approximately 3-5 KB of flash and eliminating the OggDemuxer
+            heap allocation. Disable this if you only need native FLAC
+            decoding.
+
+    config MICRO_FLAC_ENCODER_ENABLE_LPC
+        bool "Enable encoder LPC (linear prediction)"
+        default y
+        help
+            Compile in FLACEncoder's opt-in linear prediction
+            (FLACEncoderOptions::lpc, max_lpc_order, lpc_stereo_search), which
+            makes 16-bit music about 7-9% smaller at roughly 2.6x the encode
+            time. LPC is off at run time by default either way. Streams of
+            17-24 bits need more than 32-bit arithmetic: on the ESP32-S3,
+            24-bit stereo with LPC order 8 encodes at about 5.2x real time
+            (21.0x without LPC).
+
+            When disabled, the LPC code is left out (about 21 KB of flash on
+            the ESP32-S3) and the LPC options are validated but ignored: the
+            encoder uses fixed predictors only, with output identical to a
+            build that has LPC but leaves it off.
+
+    config MICRO_FLAC_ENCODER_ENABLE_LPC_WINDOW_SEARCH
+        bool "Enable the encoder's LPC window search"
+        depends on MICRO_FLAC_ENCODER_ENABLE_LPC
+        default n
+        help
+            Compile in FLACEncoder's opt-in LPC window search
+            (FLACEncoderOptions::lpc_window_subdivisions), which designs
+            predictors from halves and thirds of each block as well as the
+            whole: 0.2-0.6% smaller output at the highest settings, for 1.5
+            to 3 times the LPC encode time and up to 1.5 KB more stack.
+            Meant for hosts. Disabling saves about 1.3 KB of flash.
+
+    config MICRO_FLAC_ENCODER_ENABLE_RICE_PARTITIONS
+        bool "Enable encoder Rice partitioning"
+        default y
+        help
+            Compile in FLACEncoder's opt-in Rice partitioning
+            (FLACEncoderOptions::max_rice_partition_order), which codes each
+            subframe's residuals in up to 64 partitions with their own Rice
+            parameters: about 1% smaller output at 4096-sample blocks, for
+            one more walk over each subframe's residuals. It is off at run time by
+            default either way.
+
+            When disabled, the partitioning code is left out and
+            max_rice_partition_order is validated but ignored: every
+            subframe codes one partition, with output identical to a build
+            that has partitioning but leaves it off.
+
+endmenu
